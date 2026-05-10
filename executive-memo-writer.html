@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Memo Writer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f7f7f5;
+      --bg-tertiary: #f0efe9;
+      --text: #1a1a18;
+      --text-secondary: #6b6b66;
+      --text-tertiary: #9e9e98;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Menlo', 'Consolas', monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252523;
+        --bg-tertiary: #2e2e2b;
+        --text: #f0efe9;
+        --text-secondary: #a0a09a;
+        --text-tertiary: #6b6b66;
+        --border: rgba(255,255,255,0.12);
+        --border-md: rgba(255,255,255,0.22);
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 500;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 2rem;
+    }
+
+    .api-key-section {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .api-key-section label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .api-key-row { display: flex; gap: 8px; }
+    .api-key-row input { flex: 1; }
+
+    .api-key-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 6px;
+    }
+
+    .api-key-hint a { color: var(--text-secondary); }
+
+    .field-group { margin-bottom: 1.1rem; }
+
+    label.field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    label.field-label span {
+      font-weight: 400;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    input[type=text], input[type=password], textarea, select {
+      width: 100%;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: auto;
+    }
+
+    input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus {
+      border-color: var(--text-secondary);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+    }
+
+    textarea { resize: vertical; line-height: 1.6; }
+
+    button {
+      font-family: var(--font);
+      font-size: 14px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-md);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      padding: 7px 14px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:hover { background: var(--bg-secondary); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      font-weight: 500;
+      padding: 9px 22px;
+    }
+
+    .btn-primary:hover { opacity: 0.85; background: var(--text); }
+
+    .divider {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 0.5px solid var(--border);
+      padding-bottom: 6px;
+      margin: 1.5rem 0 0.9rem;
+    }
+
+    .progress-wrap {
+      height: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--text);
+      width: 0%;
+      transition: width 0.5s ease;
+      border-radius: 2px;
+    }
+
+    .output-area {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      font-family: var(--font-mono);
+      color: var(--text);
+      min-height: 140px;
+      display: none;
+    }
+
+    .output-toolbar {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .output-toolbar button { font-size: 13px; padding: 5px 12px; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border-md);
+      padding: 1.5rem;
+      width: 340px;
+      max-width: 90vw;
+    }
+
+    .modal h2 { font-size: 15px; font-weight: 500; margin: 0 0 1rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1><i class="ti ti-file-text" style="font-size:18px; vertical-align:-2px; margin-right:8px;" aria-hidden="true"></i>Executive memo writer</h1>
+  <p class="subtitle">Turn complex context into a clear, decision-ready memo for senior leadership.</p>
+
+  <div class="api-key-section">
+    <label for="apiKey">Anthropic API key</label>
+    <div class="api-key-row">
+      <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+      <button onclick="toggleKey()"><i class="ti ti-eye" aria-hidden="true"></i></button>
+    </div>
+    <p class="api-key-hint">Your key is never stored. Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.</p>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label" for="memoType">Memo type</label>
+    <select id="memoType" onchange="handleSelect(this, 'type')"></select>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label" for="audience">Target audience</label>
+    <select id="audience" onchange="handleSelect(this, 'audience')"></select>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label" for="decision">Decision required <span>— one sentence</span></label>
+    <textarea id="decision" rows="2" placeholder="What decision needs to be made?"></textarea>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label" for="context">Context, notes & background <span>— paste rough notes here</span></label>
+    <textarea id="context" rows="7" placeholder="Paste everything you have — notes, emails, data, options, risks, constraints. The messier the better."></textarea>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label" for="rec">Recommendation <span>— optional</span></label>
+    <input type="text" id="rec" placeholder="Any preferred direction? Leave blank to let the AI surface one." />
+  </div>
+
+  <button class="btn-primary" id="genBtn" onclick="generateMemo()">
+    <i class="ti ti-wand" aria-hidden="true"></i> Generate memo
+  </button>
+
+  <div class="divider" id="outputDivider" style="display:none;">Output</div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar" id="pbar"></div>
+  </div>
+
+  <div class="output-area" id="output"></div>
+
+  <div class="output-toolbar" id="outputToolbar">
+    <button onclick="copyOut()"><i class="ti ti-copy" aria-hidden="true"></i> Copy</button>
+    <button onclick="requestVariant('a one-page version of')">One-page version</button>
+    <button onclick="requestVariant('a board-ready version of')">Board-ready</button>
+    <button onclick="requestVariant('just the executive summary (max 150 words) of')">Exec summary</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modalTitle"></h2>
+    <input type="text" id="modalInput" placeholder="Type a name and press Add" />
+    <div class="modal-actions">
+      <button onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="confirmAdd()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADD_SENTINEL = '__add_new__';
+let modalTarget = '';
+let lastMemo = '';
+
+const defaultTypes = ['Approval','Strategic decision','Investment / budget','Operational','Risk / escalation','Go / no-go','Option comparison'];
+const defaultAudiences = ['Board','Management team','MD / CEO','Director','Investors'];
+
+function buildSelect(id, items) {
+  const sel = document.getElementById(id);
+  const prev = sel.value;
+  sel.innerHTML = items.map(i => `<option value="${i}">${i}</option>`).join('');
+  sel.innerHTML += `<option value="${ADD_SENTINEL}">+ Add new…</option>`;
+  if (items.includes(prev)) sel.value = prev;
+}
+
+buildSelect('memoType', defaultTypes);
+buildSelect('audience', defaultAudiences);
+
+function handleSelect(sel, target) {
+  if (sel.value === ADD_SENTINEL) {
+    sel.value = sel.options[0].value;
+    showAddModal(target);
+  }
+}
+
+function showAddModal(target) {
+  modalTarget = target;
+  document.getElementById('modalTitle').textContent = target === 'type' ? 'Add memo type' : 'Add target audience';
+  document.getElementById('modalInput').value = '';
+  document.getElementById('modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('modalInput').focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+
+document.getElementById('modalInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmAdd();
+  if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+function confirmAdd() {
+  const val = document.getElementById('modalInput').value.trim();
+  if (!val) return;
+  const selId = modalTarget === 'type' ? 'memoType' : 'audience';
+  const sel = document.getElementById(selId);
+  if (!Array.from(sel.options).some(o => o.value === val)) {
+    const addOpt = sel.querySelector(`[value="${ADD_SENTINEL}"]`);
+    sel.insertBefore(new Option(val, val), addOpt);
+  }
+  sel.value = val;
+  closeModal();
+}
+
+function toggleKey() {
+  const inp = document.getElementById('apiKey');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+async function generateMemo() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Please enter your Anthropic API key.'); return; }
+
+  const decision = document.getElementById('decision').value.trim();
+  const context = document.getElementById('context').value.trim();
+  if (!decision && !context) { alert('Please add at least a decision or some context.'); return; }
+
+  const memoType = document.getElementById('memoType').value;
+  const audience = document.getElementById('audience').value;
+  const rec = document.getElementById('rec').value.trim();
+
+  document.getElementById('outputDivider').style.display = 'block';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('output').style.display = 'block';
+  document.getElementById('output').textContent = 'Drafting your memo…';
+  document.getElementById('output').style.color = 'var(--text-tertiary)';
+  document.getElementById('outputToolbar').style.display = 'none';
+  document.getElementById('genBtn').disabled = true;
+
+  const pbar = document.getElementById('pbar');
+  pbar.style.width = '5%';
+  let p = 5;
+  const t = setInterval(() => { p = Math.min(p + 5, 82); pbar.style.width = p + '%'; }, 500);
+
+  const prompt = `You are an expert executive memo writer. Create a decision-ready executive memo.
+
+MEMO TYPE: ${memoType}
+AUDIENCE: ${audience}
+DECISION REQUIRED: ${decision || 'Infer from context'}
+CONTEXT: ${context || 'Not provided'}
+RECOMMENDATION: ${rec || 'Surface from analysis'}
+
+Write a full executive decision memo with: executive summary, background, current situation, options considered, comparison table against decision criteria (strategic fit, cost, risk, feasibility), recommendation with rationale, risks and mitigations, next steps, and a decision statement. Be direct, concise, and decision-ready. Start directly with the memo — no preamble.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    clearInterval(t); pbar.style.width = '100%';
+    if (data.error) throw new Error(data.error.message);
+    lastMemo = (data.content || []).map(b => b.text || '').join('');
+    document.getElementById('output').textContent = lastMemo || 'No output received.';
+    document.getElementById('output').style.color = 'var(--text)';
+    document.getElementById('outputToolbar').style.display = 'flex';
+    setTimeout(() => { document.getElementById('progressWrap').style.display = 'none'; }, 600);
+  } catch(e) {
+    clearInterval(t);
+    document.getElementById('output').textContent = 'Error: ' + e.message;
+    document.getElementById('output').style.color = 'var(--text)';
+  }
+  document.getElementById('genBtn').disabled = false;
+}
+
+function copyOut() {
+  navigator.clipboard.writeText(lastMemo).then(() => {
+    const btn = event.target.closest('button');
+    btn.innerHTML = '<i class="ti ti-check"></i> Copied';
+    setTimeout(() => btn.innerHTML = '<i class="ti ti-copy"></i> Copy', 2000);
+  });
+}
+
+async function requestVariant(variant) {
+  if (!lastMemo) return;
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Please enter your Anthropic API key.'); return; }
+
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('output').textContent = `Generating ${variant} the memo…`;
+  document.getElementById('output').style.color = 'var(--text-tertiary)';
+  document.getElementById('outputToolbar').style.display = 'none';
+
+  const pbar = document.getElementById('pbar');
+  pbar.style.width = '5%';
+  let p = 5;
+  const t = setInterval(() => { p = Math.min(p + 8, 82); pbar.style.width = p + '%'; }, 400);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [
+          { role: 'user', content: `Here is an executive memo:\n\n${lastMemo}\n\nPlease produce ${variant} this memo. Start directly with the output — no preamble.` }
+        ]
+      })
+    });
+    const data = await res.json();
+    clearInterval(t); pbar.style.width = '100%';
+    if (data.error) throw new Error(data.error.message);
+    lastMemo = (data.content || []).map(b => b.text || '').join('');
+    document.getElementById('output').textContent = lastMemo;
+    document.getElementById('output').style.color = 'var(--text)';
+    document.getElementById('outputToolbar').style.display = 'flex';
+    setTimeout(() => { document.getElementById('progressWrap').style.display = 'none'; }, 600);
+  } catch(e) {
+    clearInterval(t);
+    document.getElementById('output').textContent = 'Error: ' + e.message;
+    document.getElementById('output').style.color = 'var(--text)';
+  }
+}
+</script>
+</body>
+</html>
